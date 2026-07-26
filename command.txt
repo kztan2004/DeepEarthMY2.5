@@ -1,0 +1,117 @@
+## my conda env name is "kuangzhi"
+
+conda activate kuangzhi && cd /mnt/d/kuangzhi/Classification && jupyter notebook
+
+#Classification
+conda activate kuangzhi-mamba
+cd /mnt/d/kuangzhi/Classification/VMamba
+export RANK=0
+export WORLD_SIZE=1
+export MASTER_ADDR=127.0.0.1
+export MASTER_PORT=29500
+
+//train
+python main.py \
+--data-path /mnt/d/kuangzhi/Classification/model_v2/DeepEarthMY_v2 \
+--cfg configs/vssm/vmambav2_tiny_224.yaml \
+--batch-size 32 \
+--output ./output \
+--tag model_v2_tiny
+
+python main.py \
+--data-path /mnt/d/kuangzhi/Classification/model_5000/DeepEarthMY_v2.5 \
+--cfg configs/vssm/vmambav2_tiny_224.yaml \
+--batch-size 32 \
+--output ./output \
+--tag model_v2.5_tiny
+
+python main.py \
+--data-path /mnt/d/kuangzhi/Classification/model_v2/DeepEarthMY_v2 \
+--cfg configs/vssm/vmambav2_small_224.yaml \
+--batch-size 16 \
+--output ./output \
+--tag model_v2_small
+
+//eval
+python main.py \
+--data-path /mnt/d/kuangzhi/Classification/model_5000/DeepEarthMY_v2.5 \
+--cfg configs/vssm/vmambav2_tiny_224.yaml \
+--batch-size 32 \
+--eval \
+--resume ./output/vssm1_tiny_0230/model_v2.5_tiny/best.pth
+
+python main.py \
+--data-path /mnt/d/kuangzhi/Classification/LoveDA \
+--cfg configs/vssm/vmambav2_tiny_224.yaml \
+--batch-size 32 \
+--eval \
+--resume ./output/vssm1_tiny_0230/model_v2.5_tiny/best.pth
+
+python main.py \
+--data-path /mnt/d/kuangzhi/Classification/model_5000/DeepEarthMY_v2.5 \
+--cfg configs/vssm/vmambav2_small_224.yaml \
+--batch-size 16 \
+--eval \
+--resume ./output/vssm1_small_0229/model_v2.5_small/best.pth
+
+python main.py \
+--data-path /mnt/d/kuangzhi/Classification/LoveDA \
+--cfg configs/vssm/vmambav2_small_224.yaml \
+--batch-size 16 \
+--eval \
+--resume ./output/vssm1_small_0229/model_v2.5_small/best.pth
+
+# SEGMENTATION
+conda activate kuangzhi
+cd /mnt/d/kuangzhi/Segmentation/GeoSeg-kuangzhi
+python train_supervision.py -c config/loveda/dcswin.py
+
+python loveda_test.py -c config/loveda/dcswin.py -o fig_results/v2 -t 'd4'
+
+python "/mnt/d/kuangzhi/Segmentation/GeoSeg-kuangzhi/tools/dem_mask_convert.py" --mask-dir fig_results/dem/v2.5 --output-mask-dir fig_results/v2.5_rgb
+
+python "/mnt/d/kuangzhi/Segmentation/GeoSeg-kuangzhi/tools/loveda_mask_convert.py" --mask-dir masks --output-mask-dir masks_convert
+
+conda activate kuangzhi
+cd /mnt/d/kuangzhi/Segmentation/Mask2Former
+python mask2former_train.py --mode train --dataset deepearthmy
+
+python mask2former_train.py --mode train --dataset deepearthmy --resume output/checkpoint_last/trainer_state.pt
+
+python mask2former_train.py --mode test --dataset deepearthmy --ckpt ./output_v2.5_ade_50/checkpoint_best --output ./test_predictions --tta
+
+conda activate kuangzhi
+cd /mnt/d/kuangzhi/Segmentation/PIDNet
+python pidnet_train.py --mode train
+
+python pidnet_train.py --mode test --ckpt ./output_v2.5_67_250_new/checkpoint_best.pth --output ./test_predictions --tta
+
+
+conda activate kuangzhi
+cd /mnt/d/kuangzhi/Segmentation/HRFormer-repo
+
+./scripts/deepearthmy/run_hrt_small_ocr_v2.sh
+
+python main.py \
+  --configs configs/deepearthmy/H_48_D_4.json --log_to_file n \
+  --backbone "hrt_small" \
+  --model_name "hrt_small_ocr_v2" \
+  --phase test --gpu 0 --test_dir "/home/amy/FYP2_Train_Test_Val_v2.5/images/test" \
+  --resume ./checkpoints_v2.5_1e-4_latest/deepearthmy/hrt_small_ocr_v2_deepearthmy_seg_max_performance.pth \
+  --out_dir "test"
+
+python main.py \
+  --configs configs/deepearthmy/H_48_D_4_v2.json --log_to_file n \
+  --backbone "hrt_small" \
+  --model_name "hrt_small_ocr_v2" \
+  --phase test --gpu 0 --test_dir "/home/amy/FYP2_Train_Test_Val_v2/images/test" \
+  --resume ./checkpoints_v2_1e-4_latest/deepearthmy/hrt_small_ocr_v2_deepearthmy_seg_max_performance.pth \
+  --out_dir "test"
+
+python main.py \
+  --configs configs/deepearthmy/H_48_D_4_v2.json --log_to_file n \
+  --backbone "hrt_small" \
+  --model_name "hrt_small_ocr_v2" \
+  --phase test --gpu 0 --test_dir "/mnt/d/kuangzhi/Segmentation/LoveDA_test" \
+  --resume ./checkpoints_v2.5_1e-4_latest/deepearthmy/hrt_small_ocr_v2_deepearthmy_seg_max_performance.pth \
+  --out_dir "test"

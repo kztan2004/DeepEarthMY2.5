@@ -1,0 +1,148 @@
+{
+    "dataset": "deepearthmy",
+    "method": "fcn_segmentor",
+    "data": {
+      "image_tool": "cv2",
+      "input_mode": "BGR",
+      "num_classes": 7,
+      "label_list": [1, 2, 3, 4, 5, 6, 7],
+      "data_dir": "/mnt/d/kuangzhi/Segmentation/FYP2_Train_Test_Val_v2.5",
+      "workers": 8
+    },
+    "train": {
+      "batch_size": 6,
+      "data_transformer": {
+        "size_mode": "fix_size",
+        "input_size": [512, 512],
+        "align_method": "only_scale"
+      }
+    },
+    "val": {
+      "batch_size": 12,
+      "mode": "ss_test",
+      "data_transformer": {
+        "size_mode": "fix_size",
+        "input_size": [512, 512],
+        "align_method": "only_scale"
+      }
+    },
+    "test": {
+      "batch_size": 8,
+      "mode": "tta_test",
+      "out_dir": "./results/deepearthmy",
+      "data_transformer": {
+        "size_mode": "fix_size",
+        "input_size": [512, 512],
+        "align_method": "only_scale"
+      }
+    },
+    "train_trans": {
+      "trans_seq": [
+        "random_resize",
+        "random_crop",
+        "random_hflip",
+        "random_brightness",
+        "random_contrast",
+        "random_saturation"
+      ],
+      "random_resize": {
+        "ratio": 1.0,
+        "method": "random",
+        "scale_range": [0.5, 2.0],
+        "aspect_range": [0.9, 1.1]
+      },
+      "random_crop": {
+        "ratio": 1.0,
+        "crop_size": [512, 512],
+        "method": "random",
+        "allow_outside_center": false
+      },
+      "random_hflip": {
+        "ratio": 0.5,
+        "swap_pair": []
+      },
+      "random_brightness": {
+        "ratio": 1.0,
+        "shift_value": 10
+      },
+      "random_contrast": {
+        "ratio": 0.5,
+        "lower": 0.8,
+        "upper": 1.2
+      },
+      "random_saturation": {
+        "ratio": 0.5,
+        "lower": 0.8,
+        "upper": 1.2
+      }
+    },
+    "val_trans": {
+      "trans_seq": []
+    },
+    "normalize": {
+      "div_value": 255.0,
+      "mean_value": [0.485, 0.456, 0.406],
+      "mean": [0.485, 0.456, 0.406],
+      "std": [0.229, 0.224, 0.225]
+    },
+    "checkpoints": {
+      "checkpoints_name": "hrt_small_ocr_v2_deepearthmy_seg",
+      "checkpoints_dir": "./checkpoints/deepearthmy",
+      "save_iters": 1000
+    },
+    "network": {
+      "backbone": "hrt_small",
+      "model_name": "hrt_small_ocr_v2",
+      "bn_type": "torchbn",
+      "stride": 8,
+      "factors": [[8, 8]],
+      "loss_weights": {
+        "aux_loss": 0.4,
+        "seg_loss": 1.0
+      }
+    },
+    "logging": {
+      "logfile_level": "info",
+      "stdout_level": "info",
+      "log_file": "./log/deepearthmy/hrt_small_ocr_v2_deepearthmy_seg.log",
+      "log_format": "%(asctime)s %(levelname)-7s %(message)s",
+      "rewrite": true
+    },
+    "lr": {
+      "base_lr": 0.0001,
+      "metric": "iters",
+      "lr_policy": "warm_lambda_poly",
+      "warm": {
+        "warm_iters": 1000,
+        "warm_ratio": 1e-6,
+        "freeze_backbone": false
+      }
+    },
+    "solver": {
+      "display_iter": 100,
+      "test_interval": 500,
+      "max_iters": 80000
+    },
+    "optim": {
+      "optim_method": "adamw",
+      "adamw": {
+        "betas": [0.9, 0.999],
+        "eps": 1e-08,
+        "weight_decay": 0.01
+      },
+      "sgd": {
+        "weight_decay": 0.001,
+        "momentum": 0.9,
+        "nesterov": false
+      }
+    },
+    "loss": {
+      "loss_type": "fs_auxohemce_loss",
+      "params": {
+        "ce_reduction": "elementwise_mean",
+        "ce_ignore_index": -1,
+        "ohem_minkeep": 10000,
+        "ohem_thresh": 0.7
+      }
+    }
+}

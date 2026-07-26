@@ -1,0 +1,4 @@
+# ninja log v7
+40	9228	1770142171419049100	/mnt/d/kuangzhi/Classification/VMamba/selective_scan/build/temp.linux-x86_64-cpython-310/csrc/selective_scan/cusoflex/selective_scan_core_fwd.o	94a52d5dc768e000
+43	15198	1770142171421933800	/mnt/d/kuangzhi/Classification/VMamba/selective_scan/build/temp.linux-x86_64-cpython-310/csrc/selective_scan/cusoflex/selective_scan_oflex.o	6dc67ead852dd51a
+37	29808	1770142171415540500	/mnt/d/kuangzhi/Classification/VMamba/selective_scan/build/temp.linux-x86_64-cpython-310/csrc/selective_scan/cusoflex/selective_scan_core_bwd.o	311e6979b43edf0b
